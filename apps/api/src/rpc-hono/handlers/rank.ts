@@ -8,13 +8,9 @@ import type { Container } from '@/app/container';
  * Rank handlers — port of api/controller/rank.controller.ts.
  * Most read from CacheService directly (the legacy controller injected
  * CacheDataService alongside RankService for the same purpose).
+ * All public, like the totals: the dashboard shows these lists to visitors who
+ * are not signed in.
  */
-
-function requireUser(user: { id: number } | undefined): void {
-  if (!user) {
-    throw new ORPCError('UNAUTHORIZED', { message: 'Authentication required' });
-  }
-}
 
 async function getCacheData(
   container: Container,
@@ -27,7 +23,6 @@ async function getCacheData(
 
 export const ecosystemsTopHandler = os.rank.ecosystemsTop.handler(
   async ({ context }) => {
-    requireUser(context.user);
     try {
       const res = await context.container.services.rank.ecoRankTotal(ECO_ALL);
       return (res?.cache_data ?? { list: [] }) as never;
@@ -42,7 +37,6 @@ export const ecosystemsTopHandler = os.rank.ecosystemsTop.handler(
 
 export const reposTopHandler = os.rank.reposTop.handler(
   async ({ input, context }) => {
-    requireUser(context.user);
     const data = await getCacheData(
       context.container,
       CacheKey.RepoStarRank,
@@ -54,7 +48,6 @@ export const reposTopHandler = os.rank.reposTop.handler(
 
 export const reposTop7dHandler = os.rank.reposTop7d.handler(
   async ({ input, context }) => {
-    requireUser(context.user);
     const data = await getCacheData(
       context.container,
       CacheKey.RepoStarRank7d,
@@ -66,7 +59,6 @@ export const reposTop7dHandler = os.rank.reposTop7d.handler(
 
 export const reposTopByDev7dHandler = os.rank.reposTopByDev7d.handler(
   async ({ input, context }) => {
-    requireUser(context.user);
     const data = await getCacheData(
       context.container,
       CacheKey.RepoDevRank7d,
@@ -78,7 +70,6 @@ export const reposTopByDev7dHandler = os.rank.reposTopByDev7d.handler(
 
 export const actorsTopHandler = os.rank.actorsTop.handler(
   async ({ input, context }) => {
-    requireUser(context.user);
     const data = await getCacheData(
       context.container,
       CacheKey.ActorScoreRank,
