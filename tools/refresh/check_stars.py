@@ -51,6 +51,9 @@ def our_stars(hours_dir, repo_ids):
 def compare(repo, events, ours, since, until):
     """(line, off): both sides counted from where GitHub's list starts, or from the window's start."""
     start = max(since, min((e["created_at"] for e in events if e["type"] in PROMPT), default=until))
+    if start > until:
+        # Nothing on either side: zero against zero would read as a perfect match.
+        return f"{repo['repo_name']:<40} list {repo['star_growth_7d']:>5}  GitHub's list begins {start[5:16]}, after the 7 days: not compared", float("inf")
     theirs = {str(e["actor"]["id"]) for e in events if e["type"] == "WatchEvent" and start <= e["created_at"] <= until}
     mine = {actor for created, actor in ours if start <= created <= until}
     off = abs(len(mine) - len(theirs)) / max(len(theirs), 1)

@@ -163,7 +163,7 @@ curl -s 'https://api.web3insight.ai/v1/repos/top/7d?eco_name=ALL' | jq '.list[:3
 - `<dir>/hours` holds the filtered events, one small file per hour. A run downloads the hours that are absent, so the first run in an empty `<dir>` streams everything since 2026-09-06 (about 1 TB, 4 to 5 hours at 3 downloads at a time; the source is a free community mirror, keep it at that). `--db-host` overrides the host in `DATABASE_URL`.
 - `select cache_key, max(created_at) from api.caches group by 1` shows today's date for the four keys above.
 - The home page's "Weekly star growth" and "Developer participation" list repos active in the last 7 days.
-- `python3 tools/refresh/check_stars.py --data <dir> 2 3 5 7 30` compares `star_growth_7d` of those ranks with the stars in GitHub's own event list for each repo and fails past 10%. GitHub's stargazers list only answers for repos the token owns, and the event list holds a repo's 300 newest events, so a busy repo is compared over the days that list reaches. The hourly files ran 4 to 6% under GitHub's list when this was written.
+- `python3 tools/refresh/check_stars.py --data <dir> 2 3 5 7 30` compares `star_growth_7d` of those ranks with the stars in GitHub's own event list for each repo and fails past 10%. GitHub's stargazers list only answers for repos the token owns, and the event list holds a repo's 300 newest events, so a busy repo is compared over the days that list reaches; run it the day the list was written, because a rank whose list no longer reaches those 7 days fails as not compared. The hourly files ran 4 to 6% under GitHub's list when this was written.
 
 ## Deployment
 
