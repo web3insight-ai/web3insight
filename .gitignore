@@ -9,6 +9,7 @@ dist/
 out/
 *.tsbuildinfo
 .eslintcache
+__pycache__/
 
 # Environment
 .env
