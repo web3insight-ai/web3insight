@@ -63,9 +63,10 @@ packages/
   contracts/    # Foundry Solidity Monad NFT project
 config/         # shared eslint, TypeScript, Next, Tailwind config packages
 tools/graph/    # Neo4j research toolkit over Postgres data.* schema
+tools/refresh/  # daily dashboard refresh: OpenDigger hourly event files -> api.caches
 ```
 
-External data sources: GitHub API, GHArchive, OSS Insight, RSS3, Privy, OpenAI/OpenRouter. `external/crypto-ecosystems` is a pinned submodule of the Electric Capital taxonomy fork.
+External data sources: GitHub API, GHArchive (OpenDigger's mirror since 2026-09), OSS Insight, RSS3, Privy, OpenAI/OpenRouter. `external/crypto-ecosystems` is a pinned submodule of the Electric Capital taxonomy fork.
 
 ## Commands
 
@@ -139,6 +140,30 @@ Postgres reminders:
 - Need repo display names through `repo_id -> data.repos`.
 - Need actor display names through `actor_id -> data.actors`.
 - Multi-ecosystem analytics SQL should start with `WITH ecosystem_list AS (SELECT UNNEST($1::text[]) AS ecosystem_name)`; see `apps/api/AGENTS.md` for full SQL rules.
+
+## Dashboard Data Refresh
+
+The dashboard reads only `api.caches`. `tools/refresh/refresh.py` recomputes the weekly star and developer lists, the star ranking and the weekly developer totals (`repo_star_rank_7d`, `repo_dev_rank_7d`, `repo_star_rank`, `actor_week_total`) and replaces those rows in one transaction. It runs outside Vercel, from a scheduler on the maintainer's machine, a few times a day; once a day's rows are written, later runs that day do nothing. The other cache keys are not refreshed by it.
+
+Why:
+
+- Events are not loaded into Postgres. Production `data.events` is empty, an hour of GitHub events is about 0.5 GB and under 1% of it touches a tracked repo, so `ingest.py` filters each hour while it downloads and only the counts reach the database.
+- The source is `gharchive.open-digger.net`, not gharchive.org: gharchive.org lost most events during 2026 (no pushes at all by December). OpenDigger's files are complete from 2026-09-06 and record more than GHArchive did, so counts across that date are not comparable, and nothing complete covers 2026-05 to 2026-09-05.
+- OpenDigger's own coverage changed once: from the file `2026-12-02-23` on, every kind of event doubles (it held about 60% of GitHub's stars and forks before, about 94% after). Weekly totals therefore start at the week of 2026-12-07; the 7-day lists never reach back that far.
+- An event counts on the day it carries, not the day of its file, because pushes arrive up to three days late. The exception is the roughly 4% of pull request events that carry the day the pull request was opened: those count on their file's day.
+
+How to verify:
+
+```bash
+python3 -m unittest discover -s tools/refresh -p 'test_*.py'   # write tests need a local PostgreSQL (initdb on PATH or Homebrew postgresql@17)
+python3 tools/refresh/refresh.py --data <dir> --env-file apps/api/.env.local --dry-run   # writes nothing to the database; leaves <dir>/work/rows.json
+curl -s 'https://api.web3insight.ai/v1/repos/top/7d?eco_name=ALL' | jq '.list[:3]'
+```
+
+- `<dir>/hours` holds the filtered events, one small file per hour. A run downloads the hours that are absent, so the first run in an empty `<dir>` streams everything since 2026-09-06 (about 1 TB, 4 to 5 hours at 3 downloads at a time; the source is a free community mirror, keep it at that). `--db-host` overrides the host in `DATABASE_URL`.
+- `select cache_key, max(created_at) from api.caches group by 1` shows today's date for the four keys above.
+- The home page's "Weekly star growth" and "Developer participation" list repos active in the last 7 days.
+- `python3 tools/refresh/check_stars.py --data <dir> 2 3 5 7 30` compares `star_growth_7d` of those ranks with the stars in GitHub's own event list for each repo and fails past 10%. GitHub's stargazers list only answers for repos the token owns, and the event list holds a repo's 300 newest events, so a busy repo is compared over the days that list reaches. The hourly files ran 4 to 6% under GitHub's list when this was written.
 
 ## Deployment
 
