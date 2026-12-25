@@ -188,6 +188,12 @@ class StarCheckTest(unittest.TestCase):
         self.assertEqual(off, 0.25)
         self.assertIn("all 7 days", line)
 
+    def test_a_list_that_begins_after_the_window_is_not_a_pass(self):
+        events = [self.event("WatchEvent", 1, "2026-12-25T03:00:00Z"), self.event("IssuesEvent", 9, "2026-12-25T02:00:00Z")]
+        line, off = check_stars.compare(self.REPO, events, [("2026-12-24T10:00:00Z", "1")], self.SINCE, self.UNTIL)
+        self.assertGreater(off, check_stars.TOLERANCE)
+        self.assertIn("not compared", line)
+
 
 class RememberTest(unittest.TestCase):
     def test_a_count_outlives_the_repo_leaving_the_lists(self):
