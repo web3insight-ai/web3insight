@@ -1,4 +1,5 @@
 import { api } from "@/lib/api/client";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 import { getUser } from "~/auth/repository";
 import EcosystemRankViewWidget from "~/ecosystem/views/ecosystem-rank";
 import RepositoryRankViewWidget from "~/repository/views/repository-rank";
@@ -144,7 +145,7 @@ export default async function HomePage() {
           <SectionHeader
             kicker="Contributors"
             title="Top developer activity"
-            deck="The contributors carrying the most weight across tracked Web3 ecosystems, scored by sustained PR and commit signal."
+            deck={`The contributors carrying the most weight across tracked Web3 ecosystems, scored by sustained PR and commit signal. As of ${YEAR_SCOPE_DATE}.`}
           />
           <DeveloperRankViewWidget dataSource={developerRank} view="grid" />
         </div>

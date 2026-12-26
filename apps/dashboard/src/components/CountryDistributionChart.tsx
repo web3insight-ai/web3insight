@@ -6,6 +6,7 @@ import Highcharts from "highcharts/highmaps";
 import HighchartsReact from "highcharts-react-official";
 import type { GeoJSON, Options, SeriesMapDataOptions } from "highcharts";
 import mapDataWorld from "@highcharts/map-collection/custom/world.geo.json";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 
 type MapFeatureProperties = {
   name?: string;
@@ -392,7 +393,8 @@ function CountryDistributionChart({
             Global Contributor Distribution
           </p>
           <p className="font-mono text-[11px] text-fg-muted tabular-nums">
-            Tracking {computedTotal.toLocaleString()} contributors
+            Tracking {computedTotal.toLocaleString()} contributors · as of{" "}
+            {YEAR_SCOPE_DATE}
           </p>
         </div>
       </div>

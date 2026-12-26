@@ -15,6 +15,7 @@ import { EcosystemTypeFilter } from "$/ecosystem-type-filter";
 import TableHeader from "$/controls/table-header";
 import { Panel } from "$/blueprint";
 import { SectionHeader, SmallCapsLabel, BigNumber } from "$/primitives";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 import {
   staggerContainer,
   staggerItemScale,
@@ -118,14 +119,14 @@ export default function EcosystemsPageClient() {
       code: "01",
       label: "core devs",
       value: totalCoreDevelopers,
-      footnote: "src: opendigger · 12m PR / push",
+      footnote: `src: opendigger · 12m PR / push · as of ${YEAR_SCOPE_DATE}`,
       ground: "dotted" as const,
     },
     {
       code: "02",
       label: "eco contributors",
       value: totalDevelopers,
-      footnote: "all-time, tracked ecosystems",
+      footnote: `all-time, tracked ecosystems · as of ${YEAR_SCOPE_DATE}`,
       ground: "plain" as const,
     },
     {
@@ -208,7 +209,9 @@ export default function EcosystemsPageClient() {
         className="overflow-hidden"
       >
         <div className="px-5 pt-5 pb-3 border-b border-rule">
-          <SmallCapsLabel>ecosystem analytics</SmallCapsLabel>
+          <SmallCapsLabel>
+            ecosystem analytics · as of {YEAR_SCOPE_DATE}
+          </SmallCapsLabel>
         </div>
 
         <div className="overflow-x-auto">

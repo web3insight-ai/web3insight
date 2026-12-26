@@ -2,6 +2,7 @@ import clsx from "clsx";
 
 import { Panel } from "$/blueprint";
 import { BigNumber } from "$/primitives";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 
 import type { MetricOverviewProps } from "./typing";
 
@@ -21,21 +22,21 @@ function resolveMetrics(
       code: "01",
       label: "core devs",
       value: Number(dataSource.developerCoreCount),
-      footnote: "src: opendigger · 12m PR / push",
+      footnote: `src: opendigger · 12m PR / push · as of ${YEAR_SCOPE_DATE}`,
       ground: "dotted",
     },
     {
       code: "02",
       label: "eco contributors",
       value: Number(dataSource.developerTotalCount),
-      footnote: "all-time, stars excluded",
+      footnote: `all-time, stars excluded · as of ${YEAR_SCOPE_DATE}`,
       ground: "plain",
     },
     {
       code: "03",
       label: "new · 90d",
       value: Number(dataSource.developerGrowthCount),
-      footnote: "first activity, last 90 days",
+      footnote: `first activity, 90 days to ${YEAR_SCOPE_DATE}`,
       ground: "hatched",
     },
     {

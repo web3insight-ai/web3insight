@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { useOverviewStatistics } from "@/hooks/api";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 import { SmallCapsLabel } from "$/primitives";
 import {
   Panel,
@@ -236,7 +237,7 @@ export default function HomePageClient() {
                   />
                 </div>
                 <p className="mt-2 font-mono text-[10px] text-fg-muted/80">
-                  src: opendigger · 30d
+                  src: opendigger · 30d · as of {YEAR_SCOPE_DATE}
                 </p>
               </Panel>
 
@@ -330,7 +331,7 @@ export default function HomePageClient() {
               </div>
               <p className="mt-3 font-mono text-[10px] text-fg-muted/80">
                 {Number.isFinite(repos) ? repos.toLocaleString() : "—"}{" "}
-                repositories indexed
+                repositories indexed · contributors as of {YEAR_SCOPE_DATE}
               </p>
             </Panel>
           </div>

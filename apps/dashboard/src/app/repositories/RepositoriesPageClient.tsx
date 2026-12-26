@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRepositoryList, useOverviewStatistics } from "@/hooks/api";
 import type { RepoRankRecord } from "@/lib/api/types";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 import TableHeader from "$/controls/table-header";
 import { Panel } from "$/blueprint";
 import { SectionHeader, SmallCapsLabel, BigNumber } from "$/primitives";
@@ -174,14 +175,14 @@ export default function RepositoriesPageClient() {
             code: "02",
             label: "core devs",
             value: totalCoreDevelopers,
-            footnote: "src: opendigger · 12m PR / push",
+            footnote: `src: opendigger · 12m PR / push · as of ${YEAR_SCOPE_DATE}`,
             ground: "plain" as const,
           },
           {
             code: "03",
             label: "eco contributors",
             value: totalDevelopers,
-            footnote: "all-time, tracked ecosystems",
+            footnote: `all-time, tracked ecosystems · as of ${YEAR_SCOPE_DATE}`,
             ground: "hatched" as const,
           },
           {

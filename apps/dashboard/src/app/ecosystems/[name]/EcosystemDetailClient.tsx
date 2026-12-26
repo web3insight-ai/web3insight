@@ -13,6 +13,7 @@ import DeveloperRankViewWidget from "~/developer/views/developer-rank";
 import RepositoryTrendingViewWidget from "~/repository/views/repository-trending";
 
 import ClientOnly from "$/ClientOnly";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 
 // Dynamic imports for heavy chart components
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
@@ -123,7 +124,7 @@ export default function EcosystemDetailClient({
                 />
               </div>
               <p className="mt-3 font-mono text-[10px] text-fg-muted/80">
-                src: opendigger · monthly rollup
+                src: opendigger · monthly rollup · as of {YEAR_SCOPE_DATE}
               </p>
             </Panel>
           )}

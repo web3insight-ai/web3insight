@@ -21,6 +21,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDeveloperList, useOverviewStatistics } from "@/hooks/api";
 import type { ActorRankRecord } from "@/lib/api/types";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 import RepoLinkWidget from "~/repository/widgets/repo-link";
 import TableHeader from "$/controls/table-header";
 import { Panel } from "$/blueprint";
@@ -174,14 +175,14 @@ export default function DevelopersPageClient() {
             code: "01",
             label: "core devs",
             value: coreDevelopers,
-            footnote: "src: opendigger · 12m PR / push",
+            footnote: `src: opendigger · 12m PR / push · as of ${YEAR_SCOPE_DATE}`,
             ground: "dotted" as const,
           },
           {
             code: "02",
             label: "eco contributors",
             value: activeDevelopers,
-            footnote: "all-time, tracked ecosystems",
+            footnote: `all-time, tracked ecosystems · as of ${YEAR_SCOPE_DATE}`,
             ground: "plain" as const,
           },
           {
@@ -274,7 +275,9 @@ export default function DevelopersPageClient() {
         className="overflow-hidden"
       >
         <div className="px-5 pt-5 pb-3 border-b border-rule">
-          <SmallCapsLabel>developer analytics</SmallCapsLabel>
+          <SmallCapsLabel>
+            developer analytics · as of {YEAR_SCOPE_DATE}
+          </SmallCapsLabel>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">

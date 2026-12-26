@@ -4,6 +4,7 @@ import { Card, CardHeader } from "@/components/ui";
 import { Users, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import TableHeader from "$/controls/table-header";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 
 import RepoLinkWidget from "../../../repository/widgets/repo-link";
 
@@ -22,7 +23,12 @@ function DeveloperRankTableView({
           <div className="p-2 rounded-[2px] bg-bg-sunken">
             <Users size={18} className="text-secondary" />
           </div>
-          <h3 className="text-lg font-medium text-fg">Top Contributors</h3>
+          <div>
+            <h3 className="text-lg font-medium text-fg">Top Contributors</h3>
+            <p className="font-mono text-[11px] text-fg-muted">
+              as of {YEAR_SCOPE_DATE}
+            </p>
+          </div>
         </div>
       </CardHeader>
 

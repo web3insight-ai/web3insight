@@ -9,6 +9,7 @@ import { EcosystemTypeFilter } from "$/ecosystem-type-filter";
 import TableHeader from "$/controls/table-header";
 import { Panel } from "$/blueprint";
 import { SmallCapsLabel } from "$/primitives";
+import { YEAR_SCOPE_DATE } from "@/lib/year-scope";
 
 import type { EcosystemRankViewWidgetProps } from "./typing";
 
@@ -64,7 +65,7 @@ function EcosystemRankView({ dataSource }: EcosystemRankViewWidgetProps) {
       className="overflow-hidden"
     >
       <div className="px-5 pt-5 pb-3 border-b border-rule flex items-center justify-between gap-4">
-        <SmallCapsLabel>top ecosystems</SmallCapsLabel>
+        <SmallCapsLabel>top ecosystems · as of {YEAR_SCOPE_DATE}</SmallCapsLabel>
         <EcosystemTypeFilter
           selectedType={selectedType}
           onTypeChange={setSelectedType}
