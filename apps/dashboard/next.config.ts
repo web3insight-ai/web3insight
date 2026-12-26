@@ -4,7 +4,9 @@ import { env } from "./src/env";
 void env;
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Next 16.3 drops a file the standalone step reads when a build adapter is set, and Vercel sets one
+  // (vercel/next.js#96646). Vercel does not use the standalone output; the Dockerfile does.
+  output: process.env.VERCEL ? undefined : "standalone",
   typescript: {
     ignoreBuildErrors: true, // Temporarily ignore for migration validation
   },
