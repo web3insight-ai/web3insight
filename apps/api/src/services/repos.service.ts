@@ -418,7 +418,7 @@ export class ReposService {
   async getRepoActiveDevelopers(repoId: number): Promise<RepoActiveDevDto> {
     const repo = await first(
       this.db
-        .select()
+        .select({ active_developers: data_repos.active_developers })
         .from(data_repos)
         .where(eq(data_repos.repo_id, String(repoId)))
         .limit(1),
@@ -431,5 +431,33 @@ export class ReposService {
     const res = new RepoActiveDevDto();
     res.list = activeDevelopers as [];
     return res;
+  }
+
+  /**
+   * Reads the copy of GitHub's answer the sync jobs stored, never GitHub
+   * itself: anyone may call this, and a live read would spend our quota.
+   */
+  async getRepoProfile(repoId: number) {
+    const row = await first(
+      this.db
+        .select({ api: data_repos.api })
+        .from(data_repos)
+        .where(eq(data_repos.repo_id, String(repoId)))
+        .limit(1),
+    );
+    if (!row?.api) {
+      throw new Error(`Repo with id ${repoId} not found`);
+    }
+    const repo = row.api as RepoInfo;
+    return {
+      repo_name: repo.full_name,
+      description: repo.description,
+      language: repo.language,
+      homepage: repo.homepage,
+      topics: repo.topics ?? [],
+      star_count: repo.stargazers_count,
+      forks_count: repo.forks_count,
+      open_issues_count: repo.open_issues_count,
+    };
   }
 }

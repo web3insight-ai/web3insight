@@ -5,6 +5,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { requestId } from 'hono/request-id';
 import { logger as honoLogger } from 'hono/logger';
 import { RPCHandler } from '@orpc/server/fetch';
+import { ResponseHeadersPlugin } from '@orpc/server/plugins';
 import { OpenAPIHandler } from '@orpc/openapi/fetch';
 import { Scalar } from '@scalar/hono-api-reference';
 import { router } from '@/rpc-hono/router';
@@ -116,6 +117,7 @@ export function createApp({
   );
 
   const rpcHandler = new RPCHandler(router, {
+    plugins: [new ResponseHeadersPlugin()],
     // Reason: surface RPC handler stack traces in Vercel runtime logs while
     // we still chase L7 bugs; otherwise the only visible signal is `<-- POST 500`.
     clientInterceptors: [
@@ -151,7 +153,9 @@ export function createApp({
   // Legacy REST surface — serves /v1/* and /v2/* URLs straight from contract
   // route metadata via OpenAPIHandler. Keeps dashboard/web/dev-card fetchApi
   // calls working without per-app rewrites; same business logic as /rpc/*.
-  const restHandler = new OpenAPIHandler(router);
+  const restHandler = new OpenAPIHandler(router, {
+    plugins: [new ResponseHeadersPlugin()],
+  });
   const mountRest = async (
     c: import('hono').Context<AppBindings>,
     prefix: `/${string}`,

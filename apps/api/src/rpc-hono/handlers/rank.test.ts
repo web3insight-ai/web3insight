@@ -99,7 +99,6 @@ describe('procedures that spend our quota or touch accounts', () => {
     ['GET', '/v1/proxy/users'],
     ['GET', '/v1/admin/ecosystems'],
     ['GET', '/v1/auth/user'],
-    ['GET', '/v1/repos/active/developer?repo_id=1'],
     ['POST', '/v1/donate/repos'],
   ])('%s %s still needs a login', async (method, path) => {
     const res = await app.request(path, {

@@ -13,6 +13,8 @@ export interface HonoRpcContext {
     readonly id: number;
     readonly tag?: string;
   };
+  /** Set by ResponseHeadersPlugin; what a handler puts here goes out. */
+  readonly resHeaders?: Headers;
 }
 
 export type AuthenticatedHonoRpcContext = HonoRpcContext & {
