@@ -11,6 +11,7 @@
     "dev": "next dev --turbopack --port 3000",
     "lint": "eslint .",
     "start": "next start",
+    "test": "node --test \"src/**/*.test.mjs\"",
     "typecheck": "tsc --noEmit || true",
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check"

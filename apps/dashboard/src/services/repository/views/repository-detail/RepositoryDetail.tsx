@@ -3,6 +3,7 @@ import ReactECharts from "echarts-for-react";
 import { UserCheck } from "lucide-react";
 import RepositoryHeaderWidget from "~/repository/widgets/repository-header";
 
+import { toChartMonths } from "./helper";
 import type { RepositoryDetailProps } from "./typing";
 
 function RepositoryDetail({
@@ -24,86 +25,43 @@ function RepositoryDetail({
       return new Intl.DateTimeFormat("en-US", {
         year: "numeric",
         month: "short",
+        timeZone: "UTC",
       }).format(new Date(Date.UTC(Number.parseInt(year, 10), monthIndex, 1)));
     } catch {
       return value;
     }
   };
 
-  const activeDeveloperEntries = activeDevelopers ?? [];
-  const activeDeveloperMap = activeDeveloperEntries.reduce<Map<string, number>>(
-    (map, entry) => {
-      map.set(entry.month, entry.developers);
-      return map;
-    },
-    new Map(),
+  const chartMonths = toChartMonths(activeDevelopers ?? []);
+  const activeDeveloperChartValues = chartMonths.map(
+    ({ developers }) => developers,
+  );
+  const monthsWithData = chartMonths.flatMap(({ month, developers }) =>
+    developers === null ? [] : [{ month, developers }],
   );
 
-  const monthKeys: string[] = [];
-  const now = new Date();
-  for (let offset = 11; offset >= 0; offset -= 1) {
-    const current = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1),
-    );
-    const key = `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, "0")}`;
-    monthKeys.push(key);
-  }
-
-  const activeDeveloperChartValues = monthKeys.map(
-    (monthKey) => activeDeveloperMap.get(monthKey) ?? 0,
-  );
-
-  const latestActiveDeveloper =
-    monthKeys.length > 0
-      ? {
-        month: monthKeys[monthKeys.length - 1],
-        developers:
-            activeDeveloperChartValues[activeDeveloperChartValues.length - 1] ??
-            0,
-      }
-      : null;
-  const previousActiveDeveloper =
-    monthKeys.length > 1
-      ? {
-        month: monthKeys[monthKeys.length - 2],
-        developers:
-            activeDeveloperChartValues[activeDeveloperChartValues.length - 2] ??
-            0,
-      }
-      : null;
+  const latestActiveDeveloper = monthsWithData.at(-1);
+  const previousMonth = chartMonths.at(-2);
   const activeDeveloperChange =
-    latestActiveDeveloper && previousActiveDeveloper
-      ? latestActiveDeveloper.developers - previousActiveDeveloper.developers
+    latestActiveDeveloper && previousMonth && previousMonth.developers !== null
+      ? latestActiveDeveloper.developers - previousMonth.developers
       : null;
 
-  const averageActiveDevelopers =
-    monthKeys.length > 0
-      ? Math.round(
-        activeDeveloperChartValues.reduce((sum, value) => sum + value, 0) /
-            monthKeys.length,
-      )
-      : null;
+  const averageActiveDevelopers = Math.round(
+    monthsWithData.reduce((sum, { developers }) => sum + developers, 0) /
+      monthsWithData.length,
+  );
 
-  const peakIndex =
-    activeDeveloperChartValues.length > 0
-      ? activeDeveloperChartValues.reduce(
-        (peak, value, index, array) => (value > array[peak] ? index : peak),
-        0,
-      )
-      : null;
+  const peakActiveDeveloper = monthsWithData.reduce(
+    (peak, entry) => (entry.developers > peak.developers ? entry : peak),
+    monthsWithData[0],
+  );
 
-  const peakActiveDeveloper =
-    peakIndex !== null && peakIndex !== undefined
-      ? {
-        month: monthKeys[peakIndex],
-        developers: activeDeveloperChartValues[peakIndex],
-      }
-      : null;
+  const activeDeveloperAxisLabels = chartMonths.map(({ month }) =>
+    formatMonthLabel(month),
+  );
 
-  const activeDeveloperAxisLabels = monthKeys.map(formatMonthLabel);
-
-  const hasActiveDeveloperData = activeDeveloperEntries.length > 0;
-  const maxActiveDeveloperValue = Math.max(...activeDeveloperChartValues, 0);
+  const maxActiveDeveloperValue = peakActiveDeveloper?.developers ?? 0;
   const computedYAxisMax =
     maxActiveDeveloperValue > 0
       ? Math.max(10, Math.ceil(maxActiveDeveloperValue / 10) * 10)
@@ -123,42 +81,34 @@ function RepositoryDetail({
                 <h3 className="text-sm font-medium text-fg">
                   Active Developers
                 </h3>
-                {latestActiveDeveloper && (
-                  <p className="text-xs text-fg-muted">
-                    {formatMonthLabel(latestActiveDeveloper.month)}
-                    {hasActiveDeveloperData && (
-                      <span className="ml-2 text-fg-muted">
-                        {averageActiveDevelopers !== null && (
-                          <span>
-                            Avg:{" "}
-                            <span className="font-medium text-fg">
-                              {averageActiveDevelopers}
-                            </span>
-                          </span>
-                        )}
-                        {peakActiveDeveloper && (
-                          <span className="ml-3">
-                            Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
-                            <span className="font-medium text-fg">
-                              {peakActiveDeveloper.developers}
-                            </span>
-                          </span>
-                        )}
-                        <span className="ml-3">
-                          Months:{" "}
-                          <span className="font-medium text-fg">
-                            {monthKeys.length}
-                          </span>
+                <p className="text-xs text-fg-muted">
+                  {latestActiveDeveloper ? (
+                    <>
+                      Data through{" "}
+                      {formatMonthLabel(latestActiveDeveloper.month)}
+                      <span className="ml-2">
+                        Avg:{" "}
+                        <span className="font-medium text-fg">
+                          {averageActiveDevelopers}
                         </span>
                       </span>
-                    )}
-                    {!hasActiveDeveloperData && (
-                      <span className="ml-2">
-                        Months: {monthKeys.length} No analytics data.
+                      <span className="ml-3">
+                        Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
+                        <span className="font-medium text-fg">
+                          {peakActiveDeveloper.developers}
+                        </span>
                       </span>
-                    )}
-                  </p>
-                )}
+                      <span className="ml-3">
+                        Months:{" "}
+                        <span className="font-medium text-fg">
+                          {monthsWithData.length}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    "No analytics data."
+                  )}
+                </p>
               </div>
             </div>
             {latestActiveDeveloper && (
@@ -166,7 +116,7 @@ function RepositoryDetail({
                 <p className="text-2xl font-semibold text-fg">
                   {latestActiveDeveloper.developers}
                 </p>
-                {previousActiveDeveloper && activeDeveloperChange !== null && (
+                {previousMonth && activeDeveloperChange !== null && (
                   <p
                     className={`text-xs font-medium ${
                       activeDeveloperChange >= 0
@@ -176,91 +126,93 @@ function RepositoryDetail({
                   >
                     {activeDeveloperChange >= 0 ? "▲" : "▼"}{" "}
                     {Math.abs(activeDeveloperChange)} vs{" "}
-                    {formatMonthLabel(previousActiveDeveloper.month)}
+                    {formatMonthLabel(previousMonth.month)}
                   </p>
                 )}
               </div>
             )}
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs text-fg-muted" />
-          <ClientOnly>
-            <div className="mt-4 h-[280px]">
-              <ReactECharts
-                option={{
-                  grid: {
-                    left: "6%",
-                    right: "3%",
-                    top: "10%",
-                    bottom: "2%",
-                    containLabel: true,
-                  },
-                  tooltip: {
-                    trigger: "axis",
-                    fontSize: 10,
-                  },
-                  xAxis: {
-                    type: "category",
-                    data: activeDeveloperAxisLabels,
-                    axisLabel: {
-                      interval: 0,
-                      rotate: 45,
-                      fontSize: 9,
-                      color: "#1F2937",
-                      margin: 12,
+          {latestActiveDeveloper && (
+            <ClientOnly>
+              <div className="mt-4 h-[280px]">
+                <ReactECharts
+                  option={{
+                    grid: {
+                      left: "6%",
+                      right: "3%",
+                      top: "10%",
+                      bottom: "2%",
+                      containLabel: true,
                     },
-                    axisTick: { show: false },
-                  },
-                  yAxis: {
-                    type: "value",
-                    name: "Developers",
-                    nameTextStyle: {
-                      fontSize: 9,
-                      color: "#1F2937",
+                    tooltip: {
+                      trigger: "axis",
+                      fontSize: 10,
                     },
-                    axisLabel: {
-                      fontSize: 9,
-                      color: "#1F2937",
-                    },
-                    axisTick: { show: false },
-                    min: 0,
-                    max: computedYAxisMax,
-                    boundaryGap: [0, 0.1],
-                    splitLine: {
-                      lineStyle: {
-                        color: "#E5E7EB",
-                        opacity: 0.5,
+                    xAxis: {
+                      type: "category",
+                      data: activeDeveloperAxisLabels,
+                      axisLabel: {
+                        interval: 0,
+                        rotate: 45,
+                        fontSize: 9,
+                        color: "#1F2937",
+                        margin: 12,
                       },
+                      axisTick: { show: false },
                     },
-                  },
-                  series: [
-                    {
-                      data: activeDeveloperChartValues,
-                      type: "bar",
-                      itemStyle: {
-                        color: "#0D9488",
+                    yAxis: {
+                      type: "value",
+                      name: "Developers",
+                      nameTextStyle: {
+                        fontSize: 9,
+                        color: "#1F2937",
                       },
-                      barWidth: "45%",
-                      emphasis: {
-                        focus: "series",
-                        itemStyle: {
-                          color: "#0F766E",
+                      axisLabel: {
+                        fontSize: 9,
+                        color: "#1F2937",
+                      },
+                      axisTick: { show: false },
+                      min: 0,
+                      max: computedYAxisMax,
+                      boundaryGap: [0, 0.1],
+                      splitLine: {
+                        lineStyle: {
+                          color: "#E5E7EB",
+                          opacity: 0.5,
                         },
                       },
-                      label: {
-                        show: true,
-                        position: "top",
-                        formatter: ({ value }: { value: number }) =>
-                          (value ?? 0).toString(),
-                        fontSize: 10,
-                        color: "#0F172A",
-                      },
                     },
-                  ],
-                }}
-                style={{ height: "100%", width: "100%" }}
-              />
-            </div>
-          </ClientOnly>
+                    series: [
+                      {
+                        data: activeDeveloperChartValues,
+                        type: "bar",
+                        itemStyle: {
+                          color: "#0D9488",
+                        },
+                        barWidth: "45%",
+                        emphasis: {
+                          focus: "series",
+                          itemStyle: {
+                            color: "#0F766E",
+                          },
+                        },
+                        label: {
+                          show: true,
+                          position: "top",
+                          formatter: ({ value }: { value: number }) =>
+                            (value ?? 0).toString(),
+                          fontSize: 10,
+                          color: "#0F172A",
+                        },
+                      },
+                    ],
+                  }}
+                  style={{ height: "100%", width: "100%" }}
+                />
+              </div>
+            </ClientOnly>
+          )}
         </div>
       </div>
     </div>
