@@ -1,5 +1,11 @@
 type MonthlyDevelopers = { month: string; developers: number };
 
+// The chart is drawn on a canvas, where the page's CSS colours don't reach.
+export const chartColors = {
+  light: { axis: "#1F2937", value: "#0F172A", grid: "#E5E7EB" },
+  dark: { axis: "#818886", value: "#DBDFDE", grid: "#2F3433" },
+};
+
 // The months to chart: at most 12, from the first to the last one with data.
 // Counting back from today instead would draw months nobody has counted as 0.
 // A month missing in between keeps its place on the axis but has no value.

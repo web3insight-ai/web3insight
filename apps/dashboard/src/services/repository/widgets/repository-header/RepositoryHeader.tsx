@@ -74,7 +74,7 @@ function RepositoryHeader({ className, repository }: RepositoryHeaderProps) {
       <div className="border-t border-rule my-4" />
 
       {/* Key Metrics - Simple inline style */}
-      <div className="flex items-center gap-6 text-xs text-fg-subtle">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-fg-subtle">
         <div className="flex items-center gap-1.5">
           <Star size={14} />
           <span className="text-lg font-mono font-semibold text-fg tabular-nums">

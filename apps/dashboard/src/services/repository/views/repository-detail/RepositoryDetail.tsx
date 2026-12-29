@@ -1,15 +1,19 @@
 import ClientOnly from "$/ClientOnly";
 import ReactECharts from "echarts-for-react";
 import { UserCheck } from "lucide-react";
+import { useTheme } from "next-themes";
 import RepositoryHeaderWidget from "~/repository/widgets/repository-header";
 
-import { toChartMonths } from "./helper";
+import { chartColors, toChartMonths } from "./helper";
 import type { RepositoryDetailProps } from "./typing";
 
 function RepositoryDetail({
   repository,
   activeDevelopers,
 }: RepositoryDetailProps) {
+  const { resolvedTheme } = useTheme();
+  const colors = chartColors[resolvedTheme === "dark" ? "dark" : "light"];
+
   const formatMonthLabel = (value: string) => {
     const [year, month] = value.split("-");
     if (!year || !month) {
@@ -70,29 +74,31 @@ function RepositoryDetail({
       <div className="animate-slide-up mb-4" style={{ animationDelay: "40ms" }}>
         <div className="rounded-[2px] border border-rule bg-bg-raised p-4">
           <div className="flex items-center gap-2">
-            <UserCheck size={14} className="text-fg-subtle" />
+            <UserCheck size={14} className="shrink-0 text-fg-subtle" />
             <div>
               <h3 className="text-sm font-medium text-fg">
                 Active Developers
               </h3>
-              <p className="text-xs text-fg-muted">
+              <p className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
                 {latestActiveDeveloper ? (
                   <>
-                    Last month with activity:{" "}
-                    {formatMonthLabel(latestActiveDeveloper.month)}
-                    <span className="ml-2">
+                    <span>
+                      Last month with activity:{" "}
+                      {formatMonthLabel(latestActiveDeveloper.month)}
+                    </span>
+                    <span>
                       Avg:{" "}
                       <span className="font-medium text-fg">
                         {averageActiveDevelopers}
                       </span>
                     </span>
-                    <span className="ml-3">
+                    <span>
                       Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
                       <span className="font-medium text-fg">
                         {peakActiveDeveloper.developers}
                       </span>
                     </span>
-                    <span className="ml-3">
+                    <span>
                       Months:{" "}
                       <span className="font-medium text-fg">
                         {monthsWithData.length}
@@ -129,7 +135,7 @@ function RepositoryDetail({
                         interval: 0,
                         rotate: 45,
                         fontSize: 9,
-                        color: "#1F2937",
+                        color: colors.axis,
                         margin: 12,
                       },
                       axisTick: { show: false },
@@ -139,11 +145,11 @@ function RepositoryDetail({
                       name: "Developers",
                       nameTextStyle: {
                         fontSize: 9,
-                        color: "#1F2937",
+                        color: colors.axis,
                       },
                       axisLabel: {
                         fontSize: 9,
-                        color: "#1F2937",
+                        color: colors.axis,
                       },
                       axisTick: { show: false },
                       min: 0,
@@ -151,7 +157,7 @@ function RepositoryDetail({
                       boundaryGap: [0, 0.1],
                       splitLine: {
                         lineStyle: {
-                          color: "#E5E7EB",
+                          color: colors.grid,
                           opacity: 0.5,
                         },
                       },
@@ -176,7 +182,7 @@ function RepositoryDetail({
                           formatter: ({ value }: { value: number }) =>
                             (value ?? 0).toString(),
                           fontSize: 10,
-                          color: "#0F172A",
+                          color: colors.value,
                         },
                       },
                     ],

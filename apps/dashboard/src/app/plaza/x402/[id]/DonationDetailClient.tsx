@@ -18,12 +18,16 @@ import {
 import { GithubIcon as Github } from "$/brand-icons";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import NextLink from "next/link";
 import ReactECharts from "echarts-for-react";
 import ClientOnly from "$/ClientOnly";
 import { DonateButton } from "~/x402/widgets/DonateButton";
 import { useGitHubStats } from "@/hooks/useGitHubStats";
-import { toChartMonths } from "~/repository/views/repository-detail/helper";
+import {
+  chartColors,
+  toChartMonths,
+} from "~/repository/views/repository-detail/helper";
 import type {
   DonateRepo,
   DonationLink,
@@ -142,6 +146,8 @@ export default function DonationDetailClient({
 }: DonationDetailClientProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const colors = chartColors[resolvedTheme === "dark" ? "dark" : "light"];
 
   const { repo_info, repo_donate_data } = donateRepo;
   const hasDonationConfig = repo_donate_data?.payTo;
@@ -234,19 +240,19 @@ export default function DonationDetailClient({
         {/* Repository Card */}
         <div className="p-6 rounded-[2px] border border-rule bg-bg-raised/50 mb-4">
           {/* Repo Header */}
-          <div className="flex items-start gap-4 mb-4">
+          <div className="flex flex-wrap sm:flex-nowrap items-start gap-4 mb-4">
             <Avatar
               src={repo_info.owner.avatar_url}
               className="w-12 h-12 flex-shrink-0"
               radius="lg"
             />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
                 <a
                   href={repo_info.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-lg font-medium text-fg hover:text-accent transition-colors"
+                  className="flex min-w-0 items-center gap-2 text-lg font-medium text-fg hover:text-accent transition-colors"
                 >
                   <span className="truncate">{repo_info.full_name}</span>
                   <ExternalLink
@@ -265,7 +271,7 @@ export default function DonationDetailClient({
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-4 text-xs text-fg-subtle flex-shrink-0">
+            <div className="flex w-full sm:w-auto items-center gap-4 text-xs text-fg-subtle flex-shrink-0">
               <div className="flex items-center gap-1">
                 <Star size={14} />
                 <span>{repo_info.stargazers_count.toLocaleString()}</span>
@@ -399,27 +405,29 @@ export default function DonationDetailClient({
         {latestActiveDeveloper && (
           <div className="p-4 rounded-[2px] border border-rule bg-bg-raised/50 mb-4">
             <div className="flex items-center gap-2">
-              <UserCheck size={14} className="text-fg-subtle" />
+              <UserCheck size={14} className="shrink-0 text-fg-subtle" />
               <div>
                 <h3 className="text-sm font-medium text-fg">
                   Active Developers
                 </h3>
-                <p className="text-xs text-fg-muted">
-                  Last month with activity:{" "}
-                  {formatMonthLabel(latestActiveDeveloper.month)}
-                  <span className="ml-2">
+                <p className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
+                  <span>
+                    Last month with activity:{" "}
+                    {formatMonthLabel(latestActiveDeveloper.month)}
+                  </span>
+                  <span>
                     Avg:{" "}
                     <span className="font-medium text-fg">
                       {averageActiveDevelopers}
                     </span>
                   </span>
-                  <span className="ml-3">
+                  <span>
                     Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
                     <span className="font-medium text-fg">
                       {peakActiveDeveloper.developers}
                     </span>
                   </span>
-                  <span className="ml-3">
+                  <span>
                     Months:{" "}
                     <span className="font-medium text-fg">
                       {monthsWithData.length}
@@ -447,7 +455,7 @@ export default function DonationDetailClient({
                         interval: 0,
                         rotate: 45,
                         fontSize: 9,
-                        color: "#1F2937",
+                        color: colors.axis,
                         margin: 12,
                       },
                       axisTick: { show: false },
@@ -455,14 +463,14 @@ export default function DonationDetailClient({
                     yAxis: {
                       type: "value",
                       name: "Developers",
-                      nameTextStyle: { fontSize: 9, color: "#1F2937" },
-                      axisLabel: { fontSize: 9, color: "#1F2937" },
+                      nameTextStyle: { fontSize: 9, color: colors.axis },
+                      axisLabel: { fontSize: 9, color: colors.axis },
                       axisTick: { show: false },
                       min: 0,
                       max: computedYAxisMax,
                       boundaryGap: [0, 0.1],
                       splitLine: {
-                        lineStyle: { color: "#E5E7EB", opacity: 0.5 },
+                        lineStyle: { color: colors.grid, opacity: 0.5 },
                       },
                     },
                     series: [
@@ -481,7 +489,7 @@ export default function DonationDetailClient({
                           formatter: ({ value }: { value: number }) =>
                             (value ?? 0).toString(),
                           fontSize: 10,
-                          color: "#0F172A",
+                          color: colors.value,
                         },
                       },
                     ],
