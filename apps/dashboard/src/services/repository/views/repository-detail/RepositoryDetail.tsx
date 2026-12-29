@@ -41,11 +41,6 @@ function RepositoryDetail({
   );
 
   const latestActiveDeveloper = monthsWithData.at(-1);
-  const previousMonth = chartMonths.at(-2);
-  const activeDeveloperChange =
-    latestActiveDeveloper && previousMonth && previousMonth.developers !== null
-      ? latestActiveDeveloper.developers - previousMonth.developers
-      : null;
 
   const averageActiveDevelopers = Math.round(
     monthsWithData.reduce((sum, { developers }) => sum + developers, 0) /
@@ -116,19 +111,6 @@ function RepositoryDetail({
                 <p className="text-2xl font-semibold text-fg">
                   {latestActiveDeveloper.developers}
                 </p>
-                {previousMonth && activeDeveloperChange !== null && (
-                  <p
-                    className={`text-xs font-medium ${
-                      activeDeveloperChange >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-rose-600 dark:text-rose-400"
-                    }`}
-                  >
-                    {activeDeveloperChange >= 0 ? "▲" : "▼"}{" "}
-                    {Math.abs(activeDeveloperChange)} vs{" "}
-                    {formatMonthLabel(previousMonth.month)}
-                  </p>
-                )}
               </div>
             )}
           </div>
