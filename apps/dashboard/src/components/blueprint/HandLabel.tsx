@@ -12,8 +12,8 @@ type HandLabelProps = {
  * Script callout (Caveat) with ± slant and an optional directional arrow.
  * Use sparingly — never in data-dense regions.
  *
- * Requires Caveat font to be wired as --font-caveat in layout.tsx. Falls back
- * to italic system cursive where the font is not yet loaded.
+ * Requires Caveat font to be wired as --font-caveat in fonts/fonts.css. Falls
+ * back to italic system cursive where the font is not yet loaded.
  */
 export function HandLabel({
   children,

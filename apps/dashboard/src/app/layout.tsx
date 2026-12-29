@@ -1,42 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Host_Grotesk,
-  JetBrains_Mono,
-  Caveat,
-} from "next/font/google";
 
 import { env } from "@env";
 import { getTitle } from "@/utils/app";
 import { ClientProviders } from "./providers";
+import "./fonts/fonts.css";
 import "./globals.css";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-bricolage",
-  axes: ["opsz"],
-});
-
-const host = Host_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-host",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-jetbrains",
-});
-
-// Caveat powers the Blueprint <HandLabel> script callouts. Used sparingly.
-const caveat = Caveat({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["500", "700"],
-  variable: "--font-caveat",
-});
 
 const title = getTitle();
 const siteTitle = "Web3 Developer & Ecosystem Analytics | Web3Insight";
@@ -91,7 +59,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const fontVars = `${bricolage.variable} ${host.variable} ${jetbrains.variable} ${caveat.variable}`;
   const structuredData = JSON.stringify([
     {
       "@context": "https://schema.org",
@@ -111,7 +78,7 @@ export default function RootLayout({
   ]).replace(/</g, "\\u003c");
 
   return (
-    <html lang="en" suppressHydrationWarning className={fontVars}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
           <script

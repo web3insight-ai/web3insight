@@ -62,7 +62,7 @@
 
   --radius: 0.125rem;
 
-  /* Typography variables populated by next/font in layout.tsx */
+  /* Typography variables populated by fonts/fonts.css */
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo,
