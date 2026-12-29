@@ -9,8 +9,8 @@ import { customRouter } from './handlers/custom';
 import { authRouter } from './handlers/auth';
 
 /**
- * Root router for the Hono runtime. All 47/47 oRPC procedures live here:
- *   total (6) · donate (5) · github (1) · repo (1) · rank (6)
+ * Root router for the Hono runtime. All 48/48 oRPC procedures live here:
+ *   total (6) · donate (5) · github (1) · repo (2) · rank (6)
  *   admin (4) · custom (11) · auth (13)
  * Auth is the Phase D Privy-only port — legacy GitHub OAuth + wallet bind +
  * magic number were intentionally dropped from the contract.
