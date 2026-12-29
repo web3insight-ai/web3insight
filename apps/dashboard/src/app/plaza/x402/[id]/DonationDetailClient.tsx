@@ -398,39 +398,35 @@ export default function DonationDetailClient({
         {/* Active Developers Chart - only show when there's data */}
         {latestActiveDeveloper && (
           <div className="p-4 rounded-[2px] border border-rule bg-bg-raised/50 mb-4">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <UserCheck size={14} className="text-fg-subtle" />
-                <div>
-                  <h3 className="text-sm font-medium text-fg">
-                    Active Developers
-                  </h3>
-                  <p className="text-xs text-fg-muted">
-                    Data through {formatMonthLabel(latestActiveDeveloper.month)}
-                    <span className="ml-2">
-                      Avg:{" "}
-                      <span className="font-medium text-fg">
-                        {averageActiveDevelopers}
-                      </span>
+            <div className="flex items-center gap-2">
+              <UserCheck size={14} className="text-fg-subtle" />
+              <div>
+                <h3 className="text-sm font-medium text-fg">
+                  Active Developers
+                </h3>
+                <p className="text-xs text-fg-muted">
+                  Last month with activity:{" "}
+                  {formatMonthLabel(latestActiveDeveloper.month)}
+                  <span className="ml-2">
+                    Avg:{" "}
+                    <span className="font-medium text-fg">
+                      {averageActiveDevelopers}
                     </span>
-                    <span className="ml-3">
-                      Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
-                      <span className="font-medium text-fg">
-                        {peakActiveDeveloper.developers}
-                      </span>
+                  </span>
+                  <span className="ml-3">
+                    Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
+                    <span className="font-medium text-fg">
+                      {peakActiveDeveloper.developers}
                     </span>
-                    <span className="ml-3">
-                      Months:{" "}
-                      <span className="font-medium text-fg">
-                        {monthsWithData.length}
-                      </span>
+                  </span>
+                  <span className="ml-3">
+                    Months:{" "}
+                    <span className="font-medium text-fg">
+                      {monthsWithData.length}
                     </span>
-                  </p>
-                </div>
+                  </span>
+                </p>
               </div>
-              <p className="text-2xl font-semibold text-fg">
-                {latestActiveDeveloper.developers}
-              </p>
             </div>
             <ClientOnly>
               <div className="mt-4 h-[280px]">

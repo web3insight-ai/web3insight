@@ -69,50 +69,41 @@ function RepositoryDetail({
       </div>
       <div className="animate-slide-up mb-4" style={{ animationDelay: "40ms" }}>
         <div className="rounded-[2px] border border-rule bg-bg-raised p-4">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2">
-              <UserCheck size={14} className="text-fg-subtle" />
-              <div>
-                <h3 className="text-sm font-medium text-fg">
-                  Active Developers
-                </h3>
-                <p className="text-xs text-fg-muted">
-                  {latestActiveDeveloper ? (
-                    <>
-                      Data through{" "}
-                      {formatMonthLabel(latestActiveDeveloper.month)}
-                      <span className="ml-2">
-                        Avg:{" "}
-                        <span className="font-medium text-fg">
-                          {averageActiveDevelopers}
-                        </span>
+          <div className="flex items-center gap-2">
+            <UserCheck size={14} className="text-fg-subtle" />
+            <div>
+              <h3 className="text-sm font-medium text-fg">
+                Active Developers
+              </h3>
+              <p className="text-xs text-fg-muted">
+                {latestActiveDeveloper ? (
+                  <>
+                    Last month with activity:{" "}
+                    {formatMonthLabel(latestActiveDeveloper.month)}
+                    <span className="ml-2">
+                      Avg:{" "}
+                      <span className="font-medium text-fg">
+                        {averageActiveDevelopers}
                       </span>
-                      <span className="ml-3">
-                        Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
-                        <span className="font-medium text-fg">
-                          {peakActiveDeveloper.developers}
-                        </span>
+                    </span>
+                    <span className="ml-3">
+                      Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
+                      <span className="font-medium text-fg">
+                        {peakActiveDeveloper.developers}
                       </span>
-                      <span className="ml-3">
-                        Months:{" "}
-                        <span className="font-medium text-fg">
-                          {monthsWithData.length}
-                        </span>
+                    </span>
+                    <span className="ml-3">
+                      Months:{" "}
+                      <span className="font-medium text-fg">
+                        {monthsWithData.length}
                       </span>
-                    </>
-                  ) : (
-                    "No analytics data."
-                  )}
-                </p>
-              </div>
+                    </span>
+                  </>
+                ) : (
+                  "No analytics data."
+                )}
+              </p>
             </div>
-            {latestActiveDeveloper && (
-              <div className="text-right">
-                <p className="text-2xl font-semibold text-fg">
-                  {latestActiveDeveloper.developers}
-                </p>
-              </div>
-            )}
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs text-fg-muted" />
           {latestActiveDeveloper && (
