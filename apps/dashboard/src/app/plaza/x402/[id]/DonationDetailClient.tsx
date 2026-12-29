@@ -23,6 +23,7 @@ import ReactECharts from "echarts-for-react";
 import ClientOnly from "$/ClientOnly";
 import { DonateButton } from "~/x402/widgets/DonateButton";
 import { useGitHubStats } from "@/hooks/useGitHubStats";
+import { toChartMonths } from "~/repository/views/repository-detail/helper";
 import type {
   DonateRepo,
   DonationLink,
@@ -68,6 +69,7 @@ function formatMonthLabel(value: string): string {
     return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "short",
+      timeZone: "UTC",
     }).format(new Date(Date.UTC(Number.parseInt(year, 10), monthIndex, 1)));
   } catch {
     return value;
@@ -162,79 +164,30 @@ export default function DonationDetailClient({
   );
 
   // Reason: Calculate active developers statistics
-  const activeDeveloperMap = activeDevelopers.reduce<Map<string, number>>(
-    (map, entry) => {
-      map.set(entry.month, entry.developers);
-      return map;
-    },
-    new Map(),
+  const chartMonths = toChartMonths(activeDevelopers);
+  const activeDeveloperChartValues = chartMonths.map(
+    ({ developers }) => developers,
+  );
+  const monthsWithData = chartMonths.flatMap(({ month, developers }) =>
+    developers === null ? [] : [{ month, developers }],
   );
 
-  const monthKeys: string[] = [];
-  const now = new Date();
-  for (let offset = 11; offset >= 0; offset -= 1) {
-    const current = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1),
-    );
-    const key = `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, "0")}`;
-    monthKeys.push(key);
-  }
+  const latestActiveDeveloper = monthsWithData.at(-1);
 
-  const activeDeveloperChartValues = monthKeys.map(
-    (monthKey) => activeDeveloperMap.get(monthKey) ?? 0,
+  const averageActiveDevelopers = Math.round(
+    monthsWithData.reduce((sum, { developers }) => sum + developers, 0) /
+      monthsWithData.length,
   );
 
-  const latestActiveDeveloper =
-    monthKeys.length > 0
-      ? {
-        month: monthKeys[monthKeys.length - 1],
-        developers:
-            activeDeveloperChartValues[activeDeveloperChartValues.length - 1] ??
-            0,
-      }
-      : null;
-  const previousActiveDeveloper =
-    monthKeys.length > 1
-      ? {
-        month: monthKeys[monthKeys.length - 2],
-        developers:
-            activeDeveloperChartValues[activeDeveloperChartValues.length - 2] ??
-            0,
-      }
-      : null;
-  const activeDeveloperChange =
-    latestActiveDeveloper && previousActiveDeveloper
-      ? latestActiveDeveloper.developers - previousActiveDeveloper.developers
-      : null;
+  const peakActiveDeveloper = monthsWithData.reduce(
+    (peak, entry) => (entry.developers > peak.developers ? entry : peak),
+    monthsWithData[0],
+  );
 
-  const averageActiveDevelopers =
-    monthKeys.length > 0
-      ? Math.round(
-        activeDeveloperChartValues.reduce((sum, value) => sum + value, 0) /
-            monthKeys.length,
-      )
-      : null;
-
-  const peakIndex =
-    activeDeveloperChartValues.length > 0
-      ? activeDeveloperChartValues.reduce(
-        (peak, value, index, array) => (value > array[peak] ? index : peak),
-        0,
-      )
-      : null;
-
-  const peakActiveDeveloper =
-    peakIndex !== null && peakIndex !== undefined
-      ? {
-        month: monthKeys[peakIndex],
-        developers: activeDeveloperChartValues[peakIndex],
-      }
-      : null;
-
-  const activeDeveloperAxisLabels = monthKeys.map(formatMonthLabel);
-  // Reason: Check if there's any non-zero value in the chart data
-  const hasActiveDeveloperData = activeDeveloperChartValues.some((v) => v > 0);
-  const maxActiveDeveloperValue = Math.max(...activeDeveloperChartValues, 0);
+  const activeDeveloperAxisLabels = chartMonths.map(({ month }) =>
+    formatMonthLabel(month),
+  );
+  const maxActiveDeveloperValue = peakActiveDeveloper?.developers ?? 0;
   const computedYAxisMax =
     maxActiveDeveloperValue > 0
       ? Math.max(10, Math.ceil(maxActiveDeveloperValue / 10) * 10)
@@ -443,7 +396,7 @@ export default function DonationDetailClient({
         </div>
 
         {/* Active Developers Chart - only show when there's data */}
-        {hasActiveDeveloperData && (
+        {latestActiveDeveloper && (
           <div className="p-4 rounded-[2px] border border-rule bg-bg-raised/50 mb-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2">
@@ -452,58 +405,32 @@ export default function DonationDetailClient({
                   <h3 className="text-sm font-medium text-fg">
                     Active Developers
                   </h3>
-                  {latestActiveDeveloper && (
-                    <p className="text-xs text-fg-muted">
-                      {formatMonthLabel(latestActiveDeveloper.month)}
-                      <span className="ml-2 text-fg-muted">
-                        {averageActiveDevelopers !== null && (
-                          <span>
-                            Avg:{" "}
-                            <span className="font-medium text-fg">
-                              {averageActiveDevelopers}
-                            </span>
-                          </span>
-                        )}
-                        {peakActiveDeveloper && (
-                          <span className="ml-3">
-                            Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
-                            <span className="font-medium text-fg">
-                              {peakActiveDeveloper.developers}
-                            </span>
-                          </span>
-                        )}
-                        <span className="ml-3">
-                          Months:{" "}
-                          <span className="font-medium text-fg">
-                            {monthKeys.length}
-                          </span>
-                        </span>
+                  <p className="text-xs text-fg-muted">
+                    Data through {formatMonthLabel(latestActiveDeveloper.month)}
+                    <span className="ml-2">
+                      Avg:{" "}
+                      <span className="font-medium text-fg">
+                        {averageActiveDevelopers}
                       </span>
-                    </p>
-                  )}
+                    </span>
+                    <span className="ml-3">
+                      Peak {formatMonthLabel(peakActiveDeveloper.month)}:{" "}
+                      <span className="font-medium text-fg">
+                        {peakActiveDeveloper.developers}
+                      </span>
+                    </span>
+                    <span className="ml-3">
+                      Months:{" "}
+                      <span className="font-medium text-fg">
+                        {monthsWithData.length}
+                      </span>
+                    </span>
+                  </p>
                 </div>
               </div>
-              {latestActiveDeveloper && (
-                <div className="text-right">
-                  <p className="text-2xl font-semibold text-fg">
-                    {latestActiveDeveloper.developers}
-                  </p>
-                  {previousActiveDeveloper &&
-                    activeDeveloperChange !== null && (
-                    <p
-                      className={`text-xs font-medium ${
-                        activeDeveloperChange >= 0
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {activeDeveloperChange >= 0 ? "▲" : "▼"}{" "}
-                      {Math.abs(activeDeveloperChange)} vs{" "}
-                      {formatMonthLabel(previousActiveDeveloper.month)}
-                    </p>
-                  )}
-                </div>
-              )}
+              <p className="text-2xl font-semibold text-fg">
+                {latestActiveDeveloper.developers}
+              </p>
             </div>
             <ClientOnly>
               <div className="mt-4 h-[280px]">
