@@ -98,6 +98,18 @@ export interface RepoDeveloperActivityRecord extends RepoBasic {
   description: string;
 }
 
+/** Our stored copy of the repo's GitHub page, not today's numbers. */
+export interface RepoProfileRecord {
+  repo_name: string;
+  description: string | null;
+  language: string | null;
+  homepage: string | null;
+  topics: string[];
+  star_count: number;
+  forks_count: number;
+  open_issues_count: number;
+}
+
 export interface RepoActiveDeveloperRecord {
   month: string;
   developers: number;

@@ -7,13 +7,19 @@ import { z } from 'zod';
 // time-series of `{month, developers}` points and may evolve.
 export const GithubRepoSchema = z.object({}).loose();
 
-// Reason: `data.repos.active_developers` is an opaque JSONB blob populated
-// by the sync jobs (currently month/developer points; could grow other
-// fields). Use `unknown` per item + `.loose()` so the contract tolerates
-// any shape until the column gets a stable projection. Dashboard
-// `RepoActiveDeveloperRecord` types this on the consumer side.
-export const RepoActiveDevSchema = z
-  .object({
-    list: z.array(z.unknown()).default([]),
-  })
-  .loose();
+// Both answers below are public, so they name every field they give out: the
+// stored rows hold more, and zod drops what is not listed here.
+export const RepoActiveDevSchema = z.object({
+  list: z.array(z.object({ month: z.string(), developers: z.number() })),
+});
+
+export const RepoProfileSchema = z.object({
+  repo_name: z.string(),
+  description: z.string().nullable(),
+  language: z.string().nullable(),
+  homepage: z.string().nullable(),
+  topics: z.array(z.string()),
+  star_count: z.number(),
+  forks_count: z.number(),
+  open_issues_count: z.number(),
+});

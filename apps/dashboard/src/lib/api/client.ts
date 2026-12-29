@@ -10,6 +10,7 @@ import type {
   RepoTrendingRecord,
   RepoDeveloperActivityRecord,
   RepoActiveDeveloperRecord,
+  RepoProfileRecord,
   ActorRankRecord,
   ActorTrendRecord,
   ActorCountryRankResponse,
@@ -54,6 +55,15 @@ const { client: serviceClient } = createWeb3InsightClient({
   token: env.DATA_API_TOKEN,
   // Reason: server-to-server call — don't forward browser cookies, we attach
   // the bearer token ourselves.
+  credentials: "omit",
+  timeoutMs: Number(env.HTTP_TIMEOUT),
+});
+
+// Reason: these reads need no login, and the API's CDN keeps an answer for a
+// day only for a GET without an Authorization header.
+const { client: publicClient } = createWeb3InsightClient({
+  url: `${env.DATA_API_URL}/rpc`,
+  method: "GET",
   credentials: "omit",
   timeoutMs: Number(env.HTTP_TIMEOUT),
 });
@@ -197,9 +207,14 @@ export const api = {
     ): Promise<ResponseResult<ListResponse<RepoActiveDeveloperRecord>>> =>
       rpc(
         () =>
-          serviceClient.repo.activeDeveloper({ repo_id: repoId } as never),
+          publicClient.repo.activeDeveloper({ repo_id: repoId }),
         { list: [] } as ListResponse<RepoActiveDeveloperRecord>,
       ),
+
+    getProfile: (
+      repoId: number,
+    ): Promise<ResponseResult<RepoProfileRecord | null>> =>
+      rpc(() => publicClient.repo.profile({ repo_id: repoId }), null),
   },
 
   // --------------------------------------------------------------------------
@@ -704,12 +719,6 @@ export const api = {
   // GitHub Proxy (via backend)
   // --------------------------------------------------------------------------
   github: {
-    getRepoByName: (repoName: string): Promise<ResponseResult<GitHubRepo>> =>
-      rpc(
-        () => serviceClient.github.proxy({ path: `repos/${repoName}` }),
-        {} as GitHubRepo,
-      ),
-
     getUserRepos: (login: string): Promise<ResponseResult<GitHubRepo[]>> =>
       rpc(
         async () =>

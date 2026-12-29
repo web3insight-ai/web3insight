@@ -142,13 +142,12 @@ export default async function RepositoryDetailPage({
     }
 
     try {
-      const [repoDetailsRes, activeDevelopers] = await Promise.all([
-        api.github.getRepoByName(repoName),
+      const [profileRes, activeDevelopers] = await Promise.all([
+        api.repos.getProfile(repoNumericId),
         fetchActiveDeveloperData(repoNumericId),
       ]);
 
-      // Use GitHub API data as primary source for repository metrics
-      let repositoryData: {
+      const repositoryData: {
         id: number;
         name: string;
         starCount: number;
@@ -166,18 +165,16 @@ export default async function RepositoryDetailPage({
         details: null,
       };
 
-      // If GitHub API call succeeded, use its data for metrics and details
-      if (repoDetailsRes.success && repoDetailsRes.data) {
-        const githubRepo = repoDetailsRes.data;
-        repositoryData = {
-          id: githubRepo.id,
-          name: githubRepo.full_name,
-          starCount: githubRepo.stargazers_count,
-          forksCount: githubRepo.forks_count,
-          openIssuesCount: githubRepo.open_issues_count,
-          contributorCount: 0, // Not displayed in UI
-          details: githubRepo as unknown as Record<string, unknown>, // Pass the entire GitHub repo object as details
-        };
+      if (profileRes.success && profileRes.data) {
+        const profile = profileRes.data;
+        repositoryData.details = { ...profile };
+        // The rank list is refreshed daily and the profile is an older copy,
+        // so its numbers only fill in when the link brought just a name.
+        if (repoNameFromQuery) {
+          repositoryData.starCount = profile.star_count;
+          repositoryData.forksCount = profile.forks_count;
+          repositoryData.openIssuesCount = profile.open_issues_count;
+        }
       }
 
       const pageData = {

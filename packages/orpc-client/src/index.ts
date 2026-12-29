@@ -16,6 +16,8 @@ export interface CreateClientOptions {
   timeoutMs?: number;
   /** Include credentials (cookies). Default true for cookie-based auth. */
   credentials?: RequestCredentials;
+  /** HTTP method (default POST). A CDN can only answer GETs. */
+  method?: 'GET' | 'POST';
   /** Extra request headers (static or callback). */
   headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>);
 }
@@ -51,10 +53,11 @@ async function resolveHeaders(headers: CreateClientOptions['headers']): Promise<
  * ```
  */
 export function createWeb3InsightClient(options: CreateClientOptions) {
-  const { url, token, timeoutMs = DEFAULT_TIMEOUT_MS, credentials = 'include', headers } = options;
+  const { url, token, timeoutMs = DEFAULT_TIMEOUT_MS, credentials = 'include', method, headers } = options;
 
   const link = new RPCLink({
     url,
+    method,
     headers: async () => {
       const baseHeaders = await resolveHeaders(headers);
       const baseObj: Record<string, string> = baseHeaders
