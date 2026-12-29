@@ -33,7 +33,7 @@ function PrefersColorSchemeSelector() {
   if (!mounted) {
     return (
       <div
-        className="flex items-center justify-center w-8 h-8 rounded-[2px] bg-bg-raised"
+        className="flex shrink-0 items-center justify-center w-8 h-8 rounded-[2px] bg-bg-raised"
         aria-hidden="true"
       />
     );
@@ -43,7 +43,7 @@ function PrefersColorSchemeSelector() {
     <button
       onClick={handleThemeToggle}
       className="
-        flex items-center justify-center w-8 h-8 rounded-[2px]
+        flex shrink-0 items-center justify-center w-8 h-8 rounded-[2px]
         bg-bg-raised
         hover:bg-bg-sunken
         transition-all duration-200 hover:scale-105 active:scale-95

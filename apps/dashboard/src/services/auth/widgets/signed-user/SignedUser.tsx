@@ -271,9 +271,9 @@ function SignedUser({ onSignIn }: SignedUserProps) {
   return (
     <button
       onClick={() => onSignIn()}
-      className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-fg hover:text-accent transition-colors duration-200"
+      className="flex items-center gap-2 px-1 sm:px-3 py-2 text-sm font-medium whitespace-nowrap text-fg hover:text-accent transition-colors duration-200"
     >
-      <LogIn size={16} />
+      <LogIn size={16} className="hidden sm:block" />
       Sign In
     </button>
   );
